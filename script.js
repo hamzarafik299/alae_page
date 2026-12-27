@@ -228,94 +228,45 @@
     requestAnimationFrame(frame);
   }
 
-  /* ---------- Music: a soft music box, synthesised in the browser ---------- */
+  /* ---------- Music: your own audio file, placed next to index.html ---------- */
+
+  const SONG = 'music.mp3';
+  const SPEED = 1;   // keep 1 for a sped-up file; use 1.25 to speed up an original
 
   const button = document.getElementById('music');
-  let audio, master, echo, playing = false, step = 0, nextNote = 0;
-
-  // One chord per bar, played as a gentle arpeggio (frequencies in Hz)
-  const CHORDS = [
-    [261.6, 329.6, 392.0, 493.9],   // Cmaj7
-    [220.0, 261.6, 329.6, 392.0],   // Am7
-    [174.6, 220.0, 261.6, 329.6],   // Fmaj7
-    [196.0, 246.9, 293.7, 392.0]    // G
-  ];
-  const PATTERN = [0, 1, 2, 3, 2, 3, 1, 2];
-
-  function tone(freq, time, length, volume) {
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0, time);
-    gain.gain.linearRampToValueAtTime(volume, time + .03);
-    gain.gain.exponentialRampToValueAtTime(.001, time + length);
-    osc.connect(gain);
-    gain.connect(master);
-    gain.connect(echo);
-    osc.start(time);
-    osc.stop(time + length);
-  }
-
-  function schedule() {
-    // Catch up silently if the tab was asleep
-    nextNote = Math.max(nextNote, audio.currentTime);
-    while (nextNote < audio.currentTime + .4) {
-      const chord = CHORDS[Math.floor(step / 8) % CHORDS.length];
-      tone(chord[PATTERN[step % 8]] * 2, nextNote, 1.8, .12);
-      if (step % 8 === 0) tone(chord[0] / 2, nextNote, 3.4, .14);
-      nextNote += .42;
-      step++;
-    }
-  }
-
-  function initAudio() {
-    audio = new (window.AudioContext || window.webkitAudioContext)();
-    master = audio.createGain();
-    master.gain.value = 0;
-    master.connect(audio.destination);
-
-    echo = audio.createDelay();
-    echo.delayTime.value = .32;
-    const feedback = audio.createGain();
-    feedback.gain.value = .35;
-    echo.connect(feedback);
-    feedback.connect(echo);
-    echo.connect(master);
-    setInterval(schedule, 100);
-  }
+  const song = new Audio(SONG);
+  song.loop = true;
+  song.volume = .8;
+  song.defaultPlaybackRate = song.playbackRate = SPEED;
+  song.preservesPitch = false;   // higher pitch, like a "speed up" version
 
   // Autoplay: try on load; if the browser blocks it, start on the first gesture
   const GESTURES = ['pointerup', 'touchend', 'click', 'keydown'];
-
-  function updateButton() {
-    const audible = playing && audio.state === 'running';
-    button.textContent = audible ? '♪ Mute music' : '♪ Play music';
-    button.setAttribute('aria-pressed', String(audible));
-  }
-
-  function setMusic(on) {
-    playing = on;
-    master.gain.setTargetAtTime(on ? .8 : 0, audio.currentTime, .2);
-    if (on) audio.resume().then(updateButton);
-    updateButton();
-  }
+  const stopWaiting = () => GESTURES.forEach(g => document.removeEventListener(g, unlock));
+  const play = () => song.play().then(stopWaiting).catch(() => {});
 
   function unlock(event) {
-    if (event.target === button) return;   // the button handles itself
-    setMusic(true);
-    GESTURES.forEach(g => document.removeEventListener(g, unlock));
+    if (event.target !== button) play();   // the button handles itself
   }
 
+  function updateButton() {
+    button.textContent = song.paused ? '♪ Play music' : '♪ Mute music';
+    button.setAttribute('aria-pressed', String(!song.paused));
+  }
+
+  song.addEventListener('play', updateButton);
+  song.addEventListener('pause', updateButton);
+  song.addEventListener('error', () => { button.textContent = 'music.mp3 not found'; });
+
   button.addEventListener('click', () => {
-    GESTURES.forEach(g => document.removeEventListener(g, unlock));
-    setMusic(!(playing && audio.state === 'running'));
+    stopWaiting();
+    if (song.paused) play();
+    else song.pause();
   });
 
   function autoStart() {
-    initAudio();
-    audio.onstatechange = updateButton;
     GESTURES.forEach(g => document.addEventListener(g, unlock));
-    setMusic(true);
+    play();
   }
 
   /* ---------- Start ---------- */
@@ -330,6 +281,13 @@
   });
 
   build();
-  requestAnimationFrame(frame);
-  autoStart();
+  autoStart();   // plays right away if the browser allows it
+
+  // The first tap opens the greeting and starts the music together
+  const opener = document.getElementById('open');
+  opener.addEventListener('click', () => {
+    play();
+    opener.remove();
+    requestAnimationFrame(frame);
+  }, { once: true });
 })();

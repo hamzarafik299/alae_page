@@ -96,3 +96,16 @@ p span { display: inline-block; color: #ff9fce; }
   background: rgba(90, 35, 120, .7);
   box-shadow: 0 0 18px rgba(255, 140, 200, .6);
 }
+
+/* ---------- Welcome screen ---------- */
+#open {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  cursor: pointer;
+  font: italic 500 clamp(1.6rem, 5vw, 2.4rem) "Cormorant Garamond", Georgia, serif;
+  color: #ffeaf6;
+  text-shadow: 0 0 12px #ff79bd, 0 0 32px #a963ff;
+  background: radial-gradient(ellipse at center, #1d0f3a, #03020b);
+}
