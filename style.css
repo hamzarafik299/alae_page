@@ -1,0 +1,98 @@
+/* ---------- Base ---------- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: #04030f;
+}
+
+body {
+  background: radial-gradient(ellipse at 50% 45%, #1d0f3a 0%, #0a0720 45%, #03020b 100%);
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+#sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Greeting ---------- */
+#message {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+h1, p {
+  opacity: 0;
+  transform: translateY(18px) scale(.96);
+  filter: blur(12px);
+  transition: opacity 2.2s ease, transform 2.2s ease, filter 2.2s ease;
+}
+
+h1 {
+  font-family: "Great Vibes", "Brush Script MT", cursive;
+  font-weight: 400;
+  font-size: clamp(3rem, 9vw, 7.5rem);
+  line-height: 1.25;
+  padding: 0 .3em;
+  background: linear-gradient(100deg, #fff 0%, #ffd27a 25%, #ff8fc8 50%, #c59bff 75%, #fff 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+p {
+  font-style: italic;
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  letter-spacing: .06em;
+  color: #ffeaf6;
+  text-shadow: 0 0 10px #ff79bd, 0 0 30px #a963ff;
+  transition-delay: 1.2s;
+}
+
+p span { display: inline-block; color: #ff9fce; }
+
+/* Revealed once the flowers are formed (class added by script.js) */
+.show h1, .show p { opacity: 1; transform: none; filter: blur(0); }
+.show h1 { animation: shimmer 7s linear infinite, halo 3.5s ease-in-out infinite; }
+.show p span { animation: beat 1.8s ease-in-out infinite; }
+
+@keyframes shimmer { to { background-position: -250% 0; } }
+
+/* drop-shadow keeps the glow working with gradient text */
+@keyframes halo {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 143, 200, .5)); }
+  50%      { filter: drop-shadow(0 0 24px rgba(255, 190, 130, .85)); }
+}
+
+@keyframes beat { 50% { transform: scale(1.25); } }
+
+/* ---------- Music button ---------- */
+#music {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  padding: 10px 18px;
+  font: italic 500 1rem "Cormorant Garamond", Georgia, serif;
+  color: #ffeaf6;
+  background: rgba(40, 18, 70, .55);
+  border: 1px solid rgba(255, 180, 220, .4);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: box-shadow .3s, background .3s;
+}
+
+#music:hover, #music:focus-visible {
+  background: rgba(90, 35, 120, .7);
+  box-shadow: 0 0 18px rgba(255, 140, 200, .6);
+}
